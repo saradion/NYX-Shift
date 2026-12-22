@@ -1,0 +1,270 @@
+{% comment %} core/templates/nurse/profile.html {% endcomment %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حساب من و اعلان‌ها</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1424;--surface:#121e35;--line:#2b3f66;--text:#e7eefc;--muted:#91a3c6;--blue:#6db9ff;--blue-soft:#1b3b66;--purple:#c58cff;--error:#ff9d9d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 Vazirmatn,Tahoma,sans-serif;height:100vh;min-height:700px;padding:20px;display:flex;flex-direction:column;gap:16px}
+button,input,a{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.box{background:var(--surface);border:1px solid var(--line)}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 20px}
+.me{display:flex;gap:12px;align-items:center}
+.avatar{position:relative;width:54px;height:54px;border:2px solid var(--blue);display:grid;place-items:center}
+.alert,.dot{width:14px;height:14px;background:var(--blue);transform:rotate(45deg)}
+.alert{position:absolute;top:0;left:0;box-shadow:0 0 0 3px var(--surface)}
+.me small{display:block;color:var(--muted)}
+.home{justify-self:end;border:1px solid var(--blue);padding:10px 28px;text-decoration:none}
+.home:hover{background:var(--blue-soft)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:20px}
+.panel,aside,aside section{display:flex;flex-direction:column;min-height:0}
+.panel,aside section{border:1px solid var(--line);padding:14px 16px}
+aside{gap:16px}
+h2{font-size:16px;text-align:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+/* one label column, as wide as the longest label, so every input starts on the same line */
+form{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:center;padding-top:14px}
+.field{display:flex;background:var(--bg);border:1px solid var(--line)}
+.field input{flex:1;min-width:0;background:none;border:0;padding:8px 12px;direction:ltr;text-align:left}
+.field button{width:42px;display:grid;place-items:center;color:var(--muted)}
+.off{display:none}
+#save{grid-column:1/-1;border:1px solid var(--blue);padding:8px}
+#save:hover{background:var(--blue-soft)}
+#msg{grid-column:1/-1;font-size:13px}
+#msg:empty{display:none}
+.bad{color:var(--error)}
+aside .info{flex:1}
+dl{flex:1;display:flex;flex-direction:column;overflow:auto}
+dl>div{flex:1 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--line)}
+dl>div:last-child{border:0}
+dt{color:var(--muted)}
+dd{text-align:left}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--blue-soft);padding:0 8px;margin:2px;font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#title{margin-inline-end:auto;font-weight:700;font-size:16px}
+#title b{color:var(--blue)}
+.act{width:48px;height:38px;display:grid;place-items:center;color:var(--blue)}
+.act:hover:enabled{background:color-mix(in srgb,currentColor 18%,transparent)}
+.act:disabled{opacity:.4;cursor:default}
+.del{color:var(--purple)}
+#all{border:1px solid var(--line);padding:4px 34px}
+#all:hover{border-color:var(--blue)}
+#body{flex:1;overflow:auto}
+.item{display:flex;align-items:center;gap:16px;padding:20px 14px;border-bottom:1px dashed var(--line);cursor:pointer}
+.item.sel{background:var(--blue-soft)}
+.dot{flex:none;visibility:hidden}
+.new .dot{visibility:visible}
+.item>button{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item input{width:20px;height:20px;accent-color:var(--blue);cursor:pointer}
+article{padding:20px 8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:2}
+article small,.empty{color:var(--muted)}
+.empty{text-align:center;padding:40px}
+@media(max-width:800px){body{height:auto}main{grid-template-columns:1fr;padding:10px}.panel{height:70vh}header{grid-template-columns:1fr auto;gap:8px}#now{display:none}}
+</style>
+</head>
+<body>
+{% csrf_token %}
+<header class="box">
+  <div class="me">
+    <div class="avatar">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-10 16-10 16 0z"/></svg>
+      <span class="alert" hidden title="اعلان خوانده‌نشده دارید"></span>
+    </div>
+    <div><span id="name">…</span><small id="job"></small></div>
+  </div>
+  <div id="now"></div>
+  <a class="home" href="/nurse/">صفحه اصلی</a>
+</header>
+<main class="box">
+  <section class="panel" aria-label="اعلان‌ها">
+    <div class="tools">
+      <button id="title">اعلان‌ها • <b id="count">…</b></button>
+      <button class="act del" id="del" title="حذف" aria-label="حذف"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
+      <button class="act" id="read" title="علامت‌گذاری به‌عنوان خوانده‌شده" aria-label="علامت‌گذاری به‌عنوان خوانده‌شده"><svg width="26" height="22" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 13 5 5L18 6M12 16l2 2L26 6"/></svg></button>
+      <button class="act" id="back" title="بازگشت به همهٔ اعلان‌ها" aria-label="بازگشت" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5 3 11l6 6M3 11h11c5 0 7 3 7 8"/></svg></button>
+      <button id="all">همه</button>
+    </div>
+    <div id="body"><p class="empty">در حال دریافت…</p></div>
+  </section>
+  <aside>
+    <section>
+      <h2>مدیریت حساب کاربری</h2>
+      <form id="form" novalidate>
+        <label for="user">شناسه کاربر</label>
+        <div class="field"><input id="user" autocomplete="username"></div>
+        <label for="pw">رمز ورود</label>
+        <div class="field"><input id="pw" type="password" placeholder="*********" autocomplete="new-password"></div>
+        <label for="pw2" class="pwx off">تکرار رمز عبور</label>
+        <div class="field pwx off"><input id="pw2" type="password" autocomplete="new-password"></div>
+        <label for="old" class="pwx off">رمز فعلی</label>
+        <div class="field pwx off"><input id="old" type="password" autocomplete="current-password"></div>
+        <button id="save" class="off">ذخیره</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </section>
+    <section class="info">
+      <h2>اطلاعات کاربر</h2>
+      <dl id="info"></dl>
+    </section>
+  </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s), API = "/api";
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+const fa = v => String(v).replace(/\d/g, c => "۰۱۲۳۴۵۶۷۸۹"[c]);
+const date = d => new Intl.DateTimeFormat("fa-IR-u-ca-persian", {weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);
+let items = [], sel = new Set(), open = null, username = "", busy = false, loaded = false;
+
+async function api(url, method = "GET", body) {
+  const r = await fetch(url.startsWith("http") || url.startsWith(API) ? url : API + url, {
+    method, credentials: "same-origin",
+    headers: {Accept: "application/json", "Content-Type": "application/json", "X-CSRFToken": $("[name=csrfmiddlewaretoken]").value},
+    body: body && JSON.stringify(body)
+  });
+  const data = r.status === 204 ? null : await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error(url), {status: r.status, data});
+  return data;
+}
+const why = e => e.status === 401 || e.status === 403 ? "دوباره وارد حساب شوید." : "ارتباط ناموفق بود. دوباره تلاش کنید.";
+
+function render() {
+  const unread = items.filter(n => !n.is_read).length, one = items.find(n => n.id === open);
+  $("#count").textContent = loaded ? fa(unread) : "…";
+  $(".alert").hidden = !unread;
+  $("#back").hidden = !one;
+  $("#all").hidden = $("#read").hidden = !!one;
+  $("#all").disabled = !items.length;
+  $("#del").disabled = busy || !(one || sel.size);
+  $("#read").disabled = busy || !items.some(n => sel.has(n.id) && !n.is_read);
+  if (!loaded) return;
+  const top = $("#body").scrollTop;
+  $("#body").innerHTML = one
+    ? `<article dir="auto"><h3>${esc(one.title)}</h3><small>${date(new Date(one.created_at))}</small><p>${esc(one.message)}</p></article>`
+    : items.map(n => `<div class="item${n.is_read ? "" : " new"}${sel.has(n.id) ? " sel" : ""}" data-id="${n.id}">
+        <i class="dot" title="خوانده‌نشده"></i>
+        <button dir="auto">${esc(n.title)}${n.message ? "، " + esc(n.message) : ""}</button>
+        <input type="checkbox" aria-label="انتخاب ${esc(n.title)}" ${sel.has(n.id) ? "checked" : ""}></div>`).join("")
+      || '<p class="empty">اعلانی ندارید.</p>';
+  $("#body").scrollTop = one ? 0 : top;
+}
+
+async function load() {
+  try {
+    let url = "/notifications/", out = [];
+    while (url) { const p = await api(url); out.push(...p.results); url = p.next; }
+    items = out; loaded = true; render();
+  } catch (e) { $("#body").innerHTML = `<p class="empty bad">${why(e)}</p>`; }
+}
+async function markRead(ids) {
+  await Promise.all(ids.map(async id => {
+    await api(`/notifications/${id}/mark-read/`, "POST");
+    items.find(n => n.id === id).is_read = true;
+  }));
+}
+async function act(job) {
+  busy = true; render();
+  try { await job(); busy = false; render(); }
+  catch (e) { busy = false; await load(); alert(why(e)); }
+}
+
+let listTop = 0;
+const showList = () => { if (open === null) return; open = null; render(); $("#body").scrollTop = listTop; };
+$("#title").onclick = $("#back").onclick = showList;
+$("#all").onclick = () => {
+  sel = sel.size === items.length ? new Set() : new Set(items.map(n => n.id));
+  render();
+};
+$("#body").onclick = e => {
+  const row = e.target.closest(".item");
+  if (!row) return;
+  const id = +row.dataset.id;
+  if (e.target.matches("input")) { e.target.checked ? sel.add(id) : sel.delete(id); return render(); }
+  listTop = $("#body").scrollTop; open = id; render();
+  if (!items.find(n => n.id === id).is_read) act(() => markRead([id]));
+};
+$("#read").onclick = () => act(async () => {
+  await markRead(items.filter(n => sel.has(n.id) && !n.is_read).map(n => n.id));
+  sel.clear();
+});
+$("#del").onclick = () => {
+  const ids = open !== null ? [open] : [...sel];
+  if (!confirm(`${fa(ids.length)} اعلان برای همیشه حذف شود؟`)) return;
+  act(async () => {
+    await Promise.all(ids.map(id => api(`/notifications/${id}/`, "DELETE")));
+    items = items.filter(n => !ids.includes(n.id));
+    ids.forEach(id => sel.delete(id));
+    open = null;
+  });
+};
+
+const eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12q10-13 20 0-10 13-20 0z"/><circle cx="12" cy="12" r="3"/></svg>';
+document.querySelectorAll("input[type=password]").forEach(input => {
+  const b = document.createElement("button");
+  b.type = "button"; b.innerHTML = eye; b.setAttribute("aria-label", "نمایش یا پنهان کردن رمز");
+  b.onclick = () => input.type = input.type === "password" ? "text" : "password";
+  input.after(b);
+});
+const say = (text, bad) => { $("#msg").textContent = text; $("#msg").className = bad ? "bad" : ""; };
+function changed() {
+  const pw = !!$("#pw").value;
+  document.querySelectorAll(".pwx").forEach(x => x.classList.toggle("off", !pw));
+  if (!pw) $("#pw2").value = $("#old").value = "";
+  $("#save").classList.toggle("off", !pw && $("#user").value.trim() === username);
+}
+$("#form").oninput = () => { say(""); changed(); };
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("#user").value.trim(), pw = $("#pw").value, old = $("#old").value;
+  if (!name) return say("شناسه کاربر نمی‌تواند خالی باشد.", true);
+  if (pw && pw !== $("#pw2").value) return say("تکرار رمز با رمز جدید یکی نیست.", true);
+  if (pw && !old) return say("رمز فعلی را وارد کنید.", true);
+  $("#save").disabled = true;
+  try {
+    if (name !== username) {
+      const me = await api("/accounts/me/", "PATCH", {username: name});
+      if (me.username !== name) return say("سرور اجازهٔ تغییر شناسه را نمی‌دهد.", true);
+      username = name;
+    }
+    if (pw) await api("/accounts/me/change-password/", "POST", {old_password: old, new_password: pw});
+    $("#pw").value = ""; changed();
+    say(pw ? "ذخیره شد. برای ادامه ممکن است لازم باشد دوباره وارد شوید." : "ذخیره شد.");
+  } catch (err) {
+    const d = err.data || {};
+    say(d.old_password ? "رمز فعلی درست نیست."
+      : d.new_password ? "رمز جدید پذیرفته نشد: حداقل ۸ نویسه، نه رایج، نه فقط عدد و نه شبیه نام شما."
+      : d.username ? "این شناسه تکراری یا نامعتبر است." : why(err), true);
+  } finally { $("#save").disabled = false; }
+};
+
+async function profile() {
+  try {
+    const me = await api("/accounts/me/");
+    username = $("#user").value = me.username;
+    const n = await api("/staff/nurses/me/");
+    const job = {full_time:"تمام‌وقت", part_time:"پاره‌وقت", contract:"قراردادی"}[n.employment_type] || "";
+    $("#name").textContent = n.full_name; $("#job").textContent = job;
+    const rows = [
+      ["نام", esc(n.full_name)],
+      ["کد پرسنلی", esc(fa(n.personnel_code))],
+      ["بخش", esc(n.home_department_name)],
+      ["تخصص‌ها", n.skills.map(s => `<span class="chip">${esc(s.skill_name)}</span>`).join("")],
+      ["نوع همکاری", job],
+      ["سابقهٔ کار", n.experience_years != null && fa(+n.experience_years) + " سال"],
+      ["تاریخ استخدام", n.hire_date && fa(esc(n.hire_date))],
+      ["ساعت موظفی ماهانه", fa(n.limits.monthly_hours) + " ساعت"],
+      ["تلفن", me.phone && `<bdi>${esc(fa(me.phone))}</bdi>`]
+    ];
+    $("#info").innerHTML = rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  } catch (e) { $("#info").innerHTML = `<p class="empty bad">${why(e)}</p>`; }
+}
+$("#now").textContent = date(new Date());
+render(); load(); profile();
+</script>
+</body>
+</html>
