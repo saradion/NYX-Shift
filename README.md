@@ -15,6 +15,7 @@ A hospital may have 200 nurses and 12 departments. Each department needs a set n
 ## Features
 
 **Automatic scheduling**
+
 - Generates a schedule from demand rules (employees per department per shift).
 - Never breaks hard rules: approved leave, allowed departments, no overlapping shifts, minimum rest after every shift, monthly hour cap, night-shift cap.
 - Optimizes soft goals: less overtime, staying in the home department, and **fair distribution** of night, weekend/holiday shifts and total hours.
@@ -23,22 +24,27 @@ A hospital may have 200 nurses and 12 departments. Each department needs a set n
 - Manual (locked) shifts are kept when the schedule is regenerated.
 
 **Scenarios**
+
 - Duplicate a schedule, regenerate with different options, and compare the results.
 
 **For employees**
+
 - Personal account: see your own shifts, request leave, raise objections, ask for changes or swaps with colleagues.
 - Swaps are re-checked against all rules before the scheduler approves them.
 - In-app notifications for published schedules, changed shifts and request decisions.
 
 **For schedulers (admins)**
+
 - Manage departments, skills, shift types (any number, with custom rest time), holidays, employees and global work rules with per-employee overrides.
 - Approve or reject leave and requests; publish and archive schedules.
 - Audit log of who did what and when.
 
 **Persian-first**
+
 - RTL design, Jalali (Shamsi) calendar everywhere (the database stores standard dates).
 
 **Security**
+
 - Admin-created accounts only (no public signup), temporary passwords with forced change at first login.
 - JWT authentication, account lockout after repeated failed logins, offline digit captcha (no third-party service).
 - HTTPS through Caddy when run with Docker.
@@ -51,15 +57,15 @@ A hospital may have 200 nurses and 12 departments. Each department needs a set n
 
 ## Tech stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.12, Django 5.2, Django REST Framework |
-| Optimization | Google OR-Tools (CP-SAT) |
-| Auth | SimpleJWT, django-axes, django-simple-captcha |
-| API docs | drf-spectacular (Swagger UI) |
-| Database | PostgreSQL (SQLite for local development) |
-| Frontend | HTML, CSS and vanilla JavaScript (ES modules), no framework or build step |
-| Deployment | Docker Compose, Gunicorn, WhiteNoise, Caddy (automatic HTTPS) |
+| Layer        | Technology                                                                |
+| ------------ | ------------------------------------------------------------------------- |
+| Backend      | Python 3.12, Django 5.2, Django REST Framework                            |
+| Optimization | Google OR-Tools (CP-SAT)                                                  |
+| Auth         | SimpleJWT, django-axes, django-simple-captcha                             |
+| API docs     | drf-spectacular (Swagger UI)                                              |
+| Database     | PostgreSQL (SQLite for local development)                                 |
+| Frontend     | HTML, CSS and vanilla JavaScript (ES modules), no framework or build step |
+| Deployment   | Docker Compose, Gunicorn, WhiteNoise, Caddy (automatic HTTPS)             |
 
 ## Architecture
 
@@ -95,10 +101,10 @@ The backend only returns JSON. The frontend is a set of static files served by D
 ### Local (SQLite, easiest)
 
 ```bat
-git clone git clone https://github.com/saradion/NYX-Shift 
+git clone git clone https://github.com/saradion/NYX-Shift
 cd NYX-Shift
-python -m venv venv
-venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -151,14 +157,13 @@ Open `https://localhost/static/index.html`.
 
 Issues and pull requests are welcome. Please open an issue first to discuss larger changes.
 
-
 ---
 
 <a id="فارسی"></a>
 
 <div dir="rtl" align="right">
 
-#NYX Shift (فارسی)
+# NYX Shift (فارسی)
 
 **برنامه‌ریزی هوشمند شیفت که بهترین برنامه‌ی معتبر را برای شما می‌سازد.** فقط بگویید هر بخش در هر شیفت به چند نفر نیاز دارد؛ سیستم با OR-Tools گوگل برنامه‌ای می‌سازد که مرخصی‌ها، مهارت‌ها، ساعت استراحت، سقف اضافه‌کاری و عدالت بین کارکنان را رعایت کند.
 
@@ -171,6 +176,7 @@ Issues and pull requests are welcome. Please open an issue first to discuss larg
 ## امکانات
 
 **تولید خودکار برنامه**
+
 - ساخت برنامه از روی قوانین نیازمندی (تعداد نیرو در هر بخش و هر شیفت).
 - قوانین سخت که هرگز نقض نمی‌شوند: مرخصی تأییدشده، بخش‌های مجاز، نبودن شیفت هم‌پوشان، حداقل استراحت بعد از هر شیفت، سقف ساعت ماهانه و سقف شیفت شب.
 - بهینه‌سازی اهداف نرم: اضافه‌کاری کمتر، ماندن در بخش اصلی و **توزیع عادلانه** شیفت شب، شیفت تعطیل و مجموع ساعت.
@@ -179,19 +185,23 @@ Issues and pull requests are welcome. Please open an issue first to discuss larg
 - شیفت‌های دستی (قفل‌شده) هنگام تولید دوباره‌ی برنامه حفظ می‌شوند.
 
 **برای کارکنان**
+
 - حساب شخصی: دیدن شیفت‌های خود، درخواست مرخصی، اعتراض، درخواست تغییر یا جابه‌جایی با همکار.
 - جابه‌جایی‌ها پیش از تأیید مسئول برنامه، دوباره با همه‌ی قوانین سنجیده می‌شوند.
 - اعلان درون‌برنامه‌ای برای انتشار برنامه، تغییر شیفت و تصمیم درباره‌ی درخواست‌ها.
 
 **برای مسئول برنامه‌ریزی (مدیر/ادمین)**
+
 - مدیریت بخش‌ها، مهارت‌ها، انواع شیفت (هر تعداد و با زمان استراحت دلخواه)، تعطیلات، کارکنان و قوانین کاری سراسری با امکان استثنا برای هر نفر.
 - تأیید یا رد مرخصی و درخواست‌ها؛ انتشار و بایگانی برنامه‌ها.
 - گزارش حسابرسی از اینکه چه کسی چه کاری و کی انجام داده است.
 
 **فارسی و راست‌به‌چپ**
+
 - رابط کاملاً فارسی و راست‌به‌چپ با تقویم شمسی در همه‌جا (دیتابیس تاریخ استاندارد را ذخیره می‌کند).
 
 **امنیت**
+
 - حساب‌ها فقط توسط مدیر ساخته می‌شوند (بدون ثبت‌نام عمومی)، رمز موقت با تغییر اجباری در اولین ورود.
 - احراز هویت JWT، قفل‌شدن حساب پس از چند ورود ناموفق و کپچای آفلاین (بدون سرویس خارجی).
 - HTTPS با Caddy هنگام اجرا در داکر.
@@ -204,15 +214,15 @@ Issues and pull requests are welcome. Please open an issue first to discuss larg
 
 ## فناوری‌ها
 
-| لایه | فناوری |
-|---|---|
-| بک‌اند | Python 3.12، Django 5.2، Django REST Framework |
-| بهینه‌سازی | Google OR-Tools (CP-SAT) |
-| احراز هویت | SimpleJWT، django-axes، django-simple-captcha |
-| مستندات API | drf-spectacular (Swagger UI) |
-| پایگاه داده | PostgreSQL (و SQLite برای توسعه‌ی محلی) |
-| فرانت‌اند | HTML، CSS و JavaScript خالص (ماژول‌های ES) بدون فریم‌ورک و ابزار بیلد |
-| استقرار | Docker Compose، Gunicorn، WhiteNoise، Caddy (HTTPS خودکار) |
+| لایه        | فناوری                                                                |
+| ----------- | --------------------------------------------------------------------- |
+| بک‌اند      | Python 3.12، Django 5.2، Django REST Framework                        |
+| بهینه‌سازی  | Google OR-Tools (CP-SAT)                                              |
+| احراز هویت  | SimpleJWT، django-axes، django-simple-captcha                         |
+| مستندات API | drf-spectacular (Swagger UI)                                          |
+| پایگاه داده | PostgreSQL (و SQLite برای توسعه‌ی محلی)                               |
+| فرانت‌اند   | HTML، CSS و JavaScript خالص (ماژول‌های ES) بدون فریم‌ورک و ابزار بیلد |
+| استقرار     | Docker Compose، Gunicorn، WhiteNoise، Caddy (HTTPS خودکار)            |
 
 ## معماری
 
@@ -258,10 +268,10 @@ Browser (HTML + CSS + JS)  ──JSON + JWT──►  Django REST API  ──►
 </div>
 
 ```bat
-git clone git clone https://github.com/saradion/NYX-Shift 
+git clone git clone https://github.com/saradion/NYX-Shift
 cd NYX-Shift
-python -m venv venv
-venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -319,6 +329,5 @@ docker compose exec web python manage.py seed_demo
 - [ ] پیشنهاد جایگزین برای غیبت و گزارش تعارض‌ها
 - [ ] تقویم بصری برنامه، خروجی Excel و PDF
 - [ ] تست‌های خودکار
-
 
 </div>
