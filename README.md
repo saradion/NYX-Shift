@@ -95,7 +95,7 @@ The backend only returns JSON. The frontend is a set of static files served by D
 ### Local (SQLite, easiest)
 
 ```bat
-git clone git clone https://github.com/saradion/NYX-Shift 
+git clone https://github.com/saradion/NYX-Shift 
 cd NYX-Shift
 python -m venv venv
 venv\Scripts\activate
@@ -258,7 +258,7 @@ Browser (HTML + CSS + JS)  ──JSON + JWT──►  Django REST API  ──►
 </div>
 
 ```bat
-git clone git clone https://github.com/saradion/NYX-Shift 
+git clone https://github.com/saradion/NYX-Shift 
 cd NYX-Shift
 python -m venv venv
 venv\Scripts\activate
