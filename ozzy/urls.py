@@ -16,9 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("nurse/", TemplateView.as_view(template_name="nurse/index.html"), name="nurse-index"),
+    path("nurse/profile/", TemplateView.as_view(template_name="nurse/profile.html")),
     path("api/accounts/", include("accounts.urls")),
     path("api/hospital/", include("department.urls")),
     path("api/staff/", include("staff.urls")),
